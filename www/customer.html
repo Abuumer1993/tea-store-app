@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d5c3f">
+<title>آن لائن آرڈر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--g:#1d5c3f;--gl:#e6f0ea;--amber:#b8741a;--bg:#f5f2eb;--line:#e2ddd2;--muted:#5b6660;--red:#b3261e;--ink:#1e2723}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic',Tahoma,sans-serif;line-height:1.7;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--g);color:#fff;padding:14px;text-align:center}
+header img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#fff}
+header h1{margin:4px 0 0;font-size:22px}header div{font-size:14px;opacity:.9}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;border:0;background:none;padding:12px;cursor:pointer;color:var(--muted)}
+.tabs button.on{color:var(--g);font-weight:700;border-bottom:3px solid var(--g)}
+main{max-width:720px;margin:0 auto;padding:12px 12px 110px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 14px;cursor:pointer;min-height:38px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{border:0;border-radius:10px;padding:9px 16px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;min-height:44px}
+.btn.sec{background:var(--gl);color:var(--g)}.btn.amb{background:var(--amber)}.btn.block{width:100%}.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.muted{color:var(--muted);font-size:14px}
+.price{color:var(--g);font-weight:700}
+.step{display:flex;align-items:center;gap:6px}.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.step b{min-width:28px;text-align:center}
+label{display:block;font-size:14px;color:var(--muted);margin:8px 0 2px}
+input,select,textarea{width:100%;border:1px solid #cfc8ba;border-radius:10px;padding:8px 10px;background:#fff;min-height:44px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--g);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:10}
+.bar .btn{background:#fff;color:var(--g)}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;background:var(--gl);color:var(--g)}.tag.red{background:#fdecea;color:var(--red)}.tag.amb{background:#fbf1e1;color:var(--amber)}
+.alert{background:#fdecea;color:var(--red);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ok{background:var(--gl);color:var(--g);border-radius:12px;padding:14px;text-align:center}
+table{width:100%;border-collapse:collapse}td{padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+</style>
+</head>
+<body>
+<header id="hdr"><h1>آن لائن آرڈر</h1></header>
+<div class="tabs"><button id="t1" class="on" onclick="tab('shop')">ریٹ لسٹ</button><button id="t2" onclick="tab('cart')">میری ٹوکری</button><button id="t3" onclick="tab('my')">میرے آرڈر</button></div>
+<main id="view"><div class="empty">لوڈ ہو رہا ہے…</div></main>
+<div class="bar" id="bar" style="display:none"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'Rs '+Math.round(n||0).toLocaleString('en-US');
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='92'+d.slice(1);return d};
+function fmtW(g){g=Math.round(g||0);const n={1000:'1 کلو',500:'آدھا کلو',250:'ایک پاؤ',125:'آدھا پاؤ',750:'تین پاؤ'};if(n[g])return n[g];if(g>=1000)return (g/1000).toFixed(g%100?3:1).replace(/\.?0+$/,'')+' کلو';return g+' گرام'}
+const UNITS=[[1000,'1 کلو'],[500,'آدھا کلو'],[250,'پاؤ'],[125,'آدھا پاؤ']];
+const ST={new:['موصول ہو گیا','amb'],accepted:['دکاندار نے قبول کر لیا',''],packed:['پیک ہو رہا ہے','amb'],sent:['روانہ ہو گیا','amb'],delivered:['پہنچ گیا',''],rejected:['مسترد','red']};
+
+const qs=new URLSearchParams(location.search);
+let API=qs.get('api')||localStorage.getItem('teaApi')||((window.TEA_CONFIG||{}).apiUrl)||'';
+if(qs.get('api'))localStorage.setItem('teaApi',API);
+let C=null,cur='shop',fcat='all';
+let cart=JSON.parse(localStorage.getItem('teaCart')||'[]'); // {id,unit,qty} unit=grams per unit (0 for pack)
+let me=JSON.parse(localStorage.getItem('teaMe')||'{}');
+const saveCart=()=>localStorage.setItem('teaCart',JSON.stringify(cart));
+const itemOf=id=>C.items.find(i=>i.id===id);
+async function call(action,payload){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},payload||{}))});return r.json()}
+
+function lineOf(l){const it=itemOf(l.id);if(!it)return null;
+  if(it.kind==='pack')return{it,grams:0,packs:l.qty,text:l.qty+' پیکٹ',amount:Math.round(it.price*l.qty)};
+  const g=l.unit*l.qty;return{it,grams:g,packs:0,text:(l.qty>1?l.qty+' × '+UNITS.find(u=>u[0]===l.unit)[1]+' = ':'')+fmtW(g),amount:Math.round(it.price*g/1000)}}
+function totals(){const ls=cart.map(lineOf).filter(Boolean);const sub=ls.reduce((a,x)=>a+x.amount,0);return{ls,sub}}
+
+async function init(){
+  if(!API){$('#view').innerHTML='<div class="alert">آرڈر کا لنک نامکمل ہے۔ دکاندار سے درست لنک منگوائیں۔</div>';return}
+  try{const r=await call('catalog');if(!r.ok||!r.catalog)throw 0;C=r.catalog}catch(e){$('#view').innerHTML='<div class="alert">ریٹ لسٹ لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کر کے صفحہ دوبارہ کھولیں۔</div>';return}
+  cart=cart.filter(l=>itemOf(l.id));saveCart();
+  const s=C.shop;document.title=(s.name||'')+' — آن لائن آرڈر';
+  $('#hdr').innerHTML=`${s.logo?`<img src="${s.logo}" alt="">`:''}<h1>${esc(s.name||'آن لائن آرڈر')}</h1><div>${esc(s.address||'')}</div><div dir="ltr">${esc(s.phone||'')}</div>`;
+  render();
+}
+function tab(t){cur=t;render();scrollTo(0,0)}
+function render(){['shop','cart','my'].forEach((k,i)=>$('#t'+(i+1)).classList.toggle('on',cur===k));
+  ({shop:vShop,cart:vCart,my:vMy})[cur]();drawBar()}
+function drawBar(){const t=totals();const b=$('#bar');if(cur==='shop'&&t.ls.length){b.style.display='flex';b.innerHTML=`<span class="sp">${t.ls.length} چیزیں — <b>${money(t.sub)}</b></span><button class="btn" onclick="tab('cart')">آرڈر مکمل کریں</button>`}else b.style.display='none'}
+
+function vShop(){const its=C.items.filter(i=>fcat==='all'||i.cat===fcat);const cats=C.cats.filter(c=>C.items.some(i=>i.cat===c.id));
+  $('#view').innerHTML=`<div class="chips"><button class="chip ${fcat==='all'?'on':''}" onclick="fcat='all';render()">سب</button>${cats.map(c=>`<button class="chip ${fcat===c.id?'on':''}" onclick="fcat='${c.id}';render()">${esc(c.name)}</button>`).join('')}</div>
+  ${its.map(it=>`<div class="card"><div class="row"><b class="sp">${esc(it.name)}</b>${it.avail?'':'<span class="tag red">ختم ہے</span>'}</div>
+   <div class="price">${it.kind==='pack'?money(it.price)+' فی پیکٹ ('+fmtW(it.packG)+')':money(it.price)+' فی کلو'}</div>
+   ${it.avail?addUI(it):''}</div>`).join('')||'<div class="empty">ابھی کوئی چیز دستیاب نہیں</div>'}`}
+const pickU={};
+function addUI(it){if(it.kind==='pack')return `<div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn sm" onclick="add('${it.id}',0)">ٹوکری میں ڈالیں</button></div>`;
+  const u=pickU[it.id]||250;return `<div class="chips">${UNITS.map(([g,t])=>`<button class="chip ${u===g?'on':''}" onclick="pickU['${it.id}']=${g};render()">${t} — ${money(it.price*g/1000)}</button>`).join('')}</div>
+  <div class="row"><span class="sp"></span><button class="btn sm" onclick="add('${it.id}',${u})">ٹوکری میں ڈالیں</button></div>`}
+function add(id,unit){const ex=cart.find(l=>l.id===id&&l.unit===unit);if(ex)ex.qty++;else cart.push({id,unit,qty:1});saveCart();render();flash('ٹوکری میں شامل ہو گیا')}
+function flash(m){const b=$('#bar');const o=b.innerHTML;if(b.style.display==='none')return;b.querySelector('.sp').textContent=m;setTimeout(drawBar,1200)}
+function qty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);saveCart();render()}
+
+function vCart(){const t=totals();const s=C.shop;
+  if(!t.ls.length){$('#view').innerHTML='<div class="empty">آپ کی ٹوکری خالی ہے۔<br><br><button class="btn" onclick="tab(\'shop\')">ریٹ لسٹ دیکھیں</button></div>';return}
+  const areas=s.areas&&s.areas.length?s.areas:[{name:'',charge:0}];const ai=Math.max(0,areas.findIndex(a=>a.name===me.area));
+  $('#view').innerHTML=`<div class="card">${t.ls.map((x,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(x.it.name)}</b><div class="muted">${esc(x.text)}</div></div>
+   <div class="step"><button onclick="qty(${i},1)" aria-label="زیادہ">+</button><b>${cart[i].qty}</b><button onclick="qty(${i},-1)" aria-label="کم">−</button></div><b style="min-width:80px;text-align:left">${money(x.amount)}</b></div>`).join('')}</div>
+  <div class="card"><h3 style="margin:0 0 4px">آپ کی معلومات</h3>
+  <label>نام</label><input id="oN" value="${esc(me.name||'')}"><label>فون نمبر (واٹس ایپ)</label><input id="oP" inputmode="tel" value="${esc(me.phone||'')}" placeholder="03001234567">
+  <label>مکمل پتہ</label><textarea id="oA" rows="2">${esc(me.address||'')}</textarea>
+  <label>علاقہ</label><select id="oAr" onchange="sumUp()">${areas.map((a,i)=>`<option value="${i}" ${i===ai?'selected':''}>${esc(a.name)}${a.charge?' — ڈیلیوری '+money(a.charge):' — ڈیلیوری مفت'}</option>`).join('')}</select>
+  <label>ادائیگی کا طریقہ</label><select id="oPay" onchange="payUI()"><option value="cod">کیش آن ڈیلیوری (مال ملنے پر ادائیگی)</option>${s.jazz?'<option value="jazz">جاز کیش</option>':''}${s.easy?'<option value="easy">ایزی پیسہ</option>':''}</select>
+  <div id="payBox"></div><label>کوئی ہدایت (اختیاری)</label><input id="oNote"></div>
+  <div class="card" id="sumBox"></div><div id="err"></div>
+  <button class="btn block" id="sendBtn" onclick="send()">آرڈر بھیجیں</button>`;payUI();sumUp()}
+function payUI(){const s=C.shop,m=$('#oPay').value;$('#payBox').innerHTML=m==='cod'?'':`<div class="card" style="background:var(--gl);margin-top:8px">${m==='jazz'?'جاز کیش':'ایزی پیسہ'} نمبر: <b dir="ltr">${esc(m==='jazz'?s.jazz:s.easy)}</b><br>اکاؤنٹ کا نام: ${esc(m==='jazz'?s.jazzName:s.easyName)}<br><span class="muted">کل رقم بھیج کر ٹرانزیکشن آئی ڈی نیچے لکھیں۔</span></div><label>ٹرانزیکشن آئی ڈی (TID)</label><input id="oTxn" dir="ltr">`}
+function sumUp(){const t=totals(),s=C.shop;const areas=s.areas&&s.areas.length?s.areas:[{name:'',charge:0}];const a=areas[+$('#oAr').value]||areas[0];const min=+s.minOrder||0;
+  $('#sumBox').innerHTML=`<div class="row"><span class="sp">سامان</span>${money(t.sub)}</div><div class="row"><span class="sp">ڈیلیوری</span>${money(a.charge)}</div><div class="row" style="font-size:18px"><b class="sp">کل رقم</b><b>${money(t.sub+(+a.charge||0))}</b></div>${t.sub<min?`<div class="alert" style="margin:8px 0 0">کم از کم آرڈر ${money(min)} کا ہے۔ مزید ${money(min-t.sub)} کا سامان شامل کریں۔</div>`:''}`;
+  $('#sendBtn').disabled=t.sub<min}
+async function send(){const t=totals(),s=C.shop;const areas=s.areas&&s.areas.length?s.areas:[{name:'',charge:0}];
+  const o={name:$('#oN').value.trim(),phone:$('#oP').value.trim(),address:$('#oA').value.trim(),area:(areas[+$('#oAr').value]||{}).name,payMethod:$('#oPay').value,txn:$('#oTxn')?$('#oTxn').value.trim():'',note:$('#oNote').value.trim(),
+   lines:t.ls.map(x=>({id:x.it.id,grams:x.grams,packs:x.packs}))};
+  const err=m=>{$('#err').innerHTML=`<div class="alert">${esc(m)}</div>`};
+  if(!o.name)return err('اپنا نام لکھیں');if(o.phone.replace(/\D/g,'').length<10)return err('درست فون نمبر لکھیں');if(!o.address)return err('پتہ لکھیں');
+  if(o.payMethod!=='cod'&&!o.txn)return err('ادائیگی کے بعد ٹرانزیکشن آئی ڈی لکھیں');
+  me={name:o.name,phone:o.phone,address:o.address,area:o.area};localStorage.setItem('teaMe',JSON.stringify(me));
+  const b=$('#sendBtn');b.disabled=true;b.textContent='بھیجا جا رہا ہے…';
+  try{const r=await call('order',{order:o});if(!r.ok){b.disabled=false;b.textContent='آرڈر بھیجیں';return err(r.error)}
+    cart=[];saveCart();showDone(r.order)}catch(e){b.disabled=false;b.textContent='آرڈر بھیجیں';err('انٹرنیٹ کا مسئلہ ہے، دوبارہ کوشش کریں')}}
+function showDone(o){$('#bar').style.display='none';
+  $('#view').innerHTML=`<div class="ok"><h2 style="margin:0">آپ کا آرڈر موصول ہو گیا ✓</h2>آرڈر نمبر: <b>${o.no}</b><br>کل رقم: <b>${money(o.total)}</b><br>دکاندار آرڈر قبول کر کے مال بھیج دے گا۔</div>
+  ${C.shop.whatsapp?`<button class="btn amb block" style="margin-top:12px" onclick="waShop(${o.no},${o.total})">دکاندار کو واٹس ایپ پر اطلاع دیں</button>`:''}
+  <button class="btn sec block" style="margin-top:8px" onclick="tab('my')">آرڈر کی حالت دیکھیں</button>`;window._last=o}
+function waShop(no,total){const o=window._last;let t=`نیا آن لائن آرڈر — نمبر ${no}\nنام: ${o.name}\nفون: ${o.phone}\nپتہ: ${o.address} (${o.area})\n`;o.lines.forEach(l=>t+=`${l.name}: ${l.qtyText} = ${money(l.amount)}\n`);t+=`کل رقم: ${money(total)}`;
+  window.open('https://wa.me/'+waNum(C.shop.whatsapp)+'?text='+encodeURIComponent(t),'_blank')}
+
+let myList=null;
+function vMy(){$('#view').innerHTML=`<div class="card"><label>آپ کا فون نمبر</label><div class="row"><input id="mP" class="sp" style="width:auto" inputmode="tel" value="${esc(me.phone||'')}"><button class="btn" onclick="loadMy()">دیکھیں</button></div></div><div id="myBox">${myHTML()}</div>`;if(me.phone&&!myList)loadMy()}
+function myHTML(){if(!myList)return '';if(!myList.length)return '<div class="empty">اس نمبر سے کوئی آرڈر نہیں ملا</div>';
+  return myList.slice().reverse().map(o=>{const s=ST[o.status]||[o.status,''];return `<div class="card"><div class="row"><b class="sp">آرڈر نمبر ${o.no}</b><span class="tag ${s[1]}">${s[0]}</span></div><div class="muted">${new Date(o.date).toLocaleDateString('en-GB')}</div>
+   <table>${(o.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.qtyText)}</td><td>${money(l.amount)}</td></tr>`).join('')}<tr><td colspan="2"><b>کل رقم</b></td><td><b>${money(o.total)}</b></td></tr></table>
+   <button class="btn sm sec" style="margin-top:6px" onclick="reorder(${o.no})">دوبارہ منگوائیں</button></div>`}).join('')}
+async function loadMy(){const p=$('#mP').value.trim();if(p.replace(/\D/g,'').length<10){$('#myBox').innerHTML='<div class="alert">درست فون نمبر لکھیں</div>';return}
+  $('#myBox').innerHTML='<div class="empty">لوڈ ہو رہا ہے…</div>';try{const r=await call('my',{phone:p});if(!r.ok)throw r.error;myList=r.orders;me.phone=p;localStorage.setItem('teaMe',JSON.stringify(me));$('#myBox').innerHTML=myHTML()}catch(e){$('#myBox').innerHTML='<div class="alert">لوڈ نہیں ہو سکا</div>'}}
+function reorder(no){const o=myList.find(x=>x.no===no);let miss=0;
+  (o.lines||[]).forEach(l=>{const it=itemOf(l.id);if(!it||!it.avail){miss++;return}
+    if(it.kind==='pack')cart.push({id:it.id,unit:0,qty:l.packs||1});else{const u=[1000,500,250,125].find(g=>l.grams%g===0)||125;cart.push({id:it.id,unit:u,qty:Math.max(1,Math.round(l.grams/u))})}});
+  saveCart();tab('cart');if(miss)setTimeout(()=>alert(miss+' چیز(یں) اس وقت دستیاب نہیں، باقی ٹوکری میں ڈال دی گئی ہیں۔'),100)}
+init();
+</script>
+</body>
+</html>

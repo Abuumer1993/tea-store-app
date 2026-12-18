@@ -3,55 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#1d5c3f">
+<meta name="theme-color" content="#0f766e">
 <title>ٹی سٹور</title>
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1d5c3f;--g2:#2f7a55;--gl:#e6f0ea;--amber:#b8741a;--al:#fbf1e1;--bg:#f5f2eb;--card:#fff;--ink:#1e2723;--muted:#5b6660;--line:#e2ddd2;--red:#b3261e;--rl:#fdecea;--blue:#1f5fa8}
+:root{--g:#0f766e;--g2:#14917f;--gl:#e2f2ef;--amber:#d97706;--al:#fbf1e1;--bg:#f6f4ef;--card:#fff;--ink:#1e2723;--muted:#5b6660;--line:#e2ddd2;--red:#b3261e;--rl:#fdecea;--blue:#1f5fa8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic','Jameel Noori Nastaleeq',Tahoma,sans-serif;font-size:16px;line-height:1.7}
+@font-face{font-family:'JameelNoori';src:url('fonts/jameel.woff2') format('woff2');font-display:swap}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'JameelNoori','Jameel Noori Nastaleeq',Tahoma,sans-serif;font-size:20px;line-height:1.9;overflow-x:hidden;max-width:100vw}
+.num,input[type=number],[dir=ltr]{font-family:Tahoma,Arial,sans-serif;font-size:.92em}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f9e80,#0b4f5c);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 header img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff}
-header .ttl{font-weight:700;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .net{font-size:12px;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:12px}
-main{max-width:960px;margin:0 auto;padding:12px 12px 96px}
+header .ttl{font-weight:700;font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .net{font-size:15px;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:12px}
+main{max-width:960px;margin:0 auto;padding:12px 12px 100px;overflow-x:hidden}
+.card{overflow-x:auto}
 nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
-nav.bottom button{flex:1;border:0;background:none;padding:4px 2px;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;cursor:pointer;min-height:52px}
+nav.bottom button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;border:0;background:none;padding:4px 1px;font-size:17px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;cursor:pointer;min-height:52px}
 nav.bottom button svg{width:24px;height:24px}
 nav.bottom button.on{color:var(--g);font-weight:700}
-.badge{position:absolute;top:0;left:calc(50% - 22px);background:var(--red);color:#fff;border-radius:10px;font-size:11px;min-width:18px;padding:0 5px;line-height:18px}
-h2{font-size:20px;margin:6px 0 12px;color:var(--g)}
-h3{font-size:17px;margin:4px 0 8px}
+.badge{position:absolute;top:0;left:calc(50% - 22px);background:var(--red);color:#fff;border-radius:10px;font-size:14px;min-width:18px;padding:0 5px;line-height:18px}
+h2{font-size:22px;margin:6px 0 12px;color:var(--g)}
+h3{font-size:19px;margin:4px 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .grid{display:grid;gap:10px}
 .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
 @media(min-width:700px){.g4{grid-template-columns:repeat(4,1fr)}.wide2{grid-template-columns:1fr 1fr}}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.stat .k{font-size:13px;color:var(--muted)}.stat .v{font-size:21px;font-weight:700;color:var(--g)}
+.stat .k{font-size:16px;color:var(--muted)}.stat .v{font-size:23px;font-weight:700;color:var(--g)}
 .btn{border:0;border-radius:10px;padding:9px 16px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;min-height:44px}
 .btn.sec{background:var(--gl);color:var(--g)}.btn.amb{background:var(--amber)}.btn.red{background:var(--red)}.btn.blue{background:var(--blue)}
-.btn.sm{padding:4px 12px;min-height:36px;font-size:14px}.btn.block{width:100%}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn.sm{padding:4px 12px;min-height:36px;font-size:17px}.btn.block{width:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
 .sp{flex:1}
-label{display:block;font-size:14px;color:var(--muted);margin:6px 0 2px}
-input,select,textarea{width:100%;border:1px solid #cfc8ba;border-radius:10px;padding:8px 10px;background:#fff;min-height:44px}
+label{display:block;font-size:17px;color:var(--muted);margin:6px 0 2px}
+input,select,textarea{width:100%;min-width:0;max-width:100%;border:1px solid #cfc8ba;border-radius:10px;padding:8px 10px;background:#fff;min-height:44px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--g2);border-color:var(--g2)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 14px;cursor:pointer;min-height:38px}
 .chip.on{background:var(--g);color:#fff;border-color:var(--g)}
 .list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .list .it:last-child{border-bottom:0}
-.muted{color:var(--muted);font-size:14px}
-.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;background:var(--gl);color:var(--g)}
+.muted{color:var(--muted);font-size:17px}
+.tag{display:inline-block;font-size:15px;padding:0 8px;border-radius:10px;background:var(--gl);color:var(--g)}
 .tag.red{background:var(--rl);color:var(--red)}.tag.amb{background:var(--al);color:var(--amber)}.tag.blue{background:#e5eef9;color:var(--blue)}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .ibtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:right;cursor:pointer}
-.ibtn b{display:block}.ibtn span{font-size:13px;color:var(--muted)}
+.ibtn b{display:block}.ibtn span{font-size:16px;color:var(--muted)}
 .cartbar{position:sticky;bottom:70px;background:var(--g);color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-top:10px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}th{color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:17px}th{color:var(--muted);font-weight:600}
 .num{direction:ltr;unicode-bidi:embed}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
 #modal.show{display:flex}
@@ -61,15 +62,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1p
 .alert{background:var(--al);border:1px solid #ecd3a8;color:#6b4710;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .alert.red{background:var(--rl);border-color:#f2c4c0;color:var(--red)}
 .empty{text-align:center;color:var(--muted);padding:24px}
-.bill{font-size:14px}.bill .c{text-align:center}.bill hr{border:0;border-top:1px dashed #999}
+.bill{font-size:17px}.bill .c{text-align:center}.bill hr{border:0;border-top:1px dashed #999}
 #printArea{display:none}
-@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;width:72mm;font-size:12px}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;width:72mm;font-size:15px}}
 .menu .it{cursor:pointer}
 </style>
 </head>
 <body>
 <header>
-  <img id="hLogo" alt="" style="display:none">
+  <img id="hLogo" alt="" src="icon.png">
   <div class="ttl" id="hName">ٹی سٹور</div>
   <span class="net" id="hNet"></span>
 </header>
@@ -153,13 +154,13 @@ function svg(k){return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden
 
 /* ================= نیویگیشن ================= */
 let cur='dash',arg=null;
-const NAV=[['dash','ڈیش بورڈ'],['sale','فروخت'],['orders','آن لائن آرڈر'],['items','مال / اسٹاک'],['menu','مینو']];
+const NAV=[['dash','ہوم'],['sale','فروخت'],['orders','آرڈر'],['items','اسٹاک'],['menu','مینو']];
 function drawNav(){const nn=newOrderCount();
   $('#nav').innerHTML=NAV.map(([k,t])=>{const ic=k==='orders'?'ord':k==='items'?'stock':k;const on=cur===k||(k==='menu'&&!NAV.some(n=>n[0]===cur));
   return `<button class="${on?'on':''}" onclick="go('${k}')">${svg(ic)}${t}${k==='orders'&&nn?`<span class="badge">${nn}</span>`:''}</button>`}).join('')}
 function go(v,a){cur=v;arg=a;render();window.scrollTo(0,0)}
 function render(){
-  const s=db.shop;$('#hName').textContent=s.name||'ٹی سٹور';const lg=$('#hLogo');if(s.logo){lg.src=s.logo;lg.style.display=''}else lg.style.display='none';
+  const s=db.shop;$('#hName').textContent=s.name||'ٹی سٹور';const lg=$('#hLogo');lg.src=s.logo||'icon.png';
   $('#hNet').textContent=apiReady()?(navigator.onLine?'آن لائن':'آف لائن'):'';
   drawNav();(V[cur]||V.dash)();
 }
@@ -376,7 +377,8 @@ V.report=()=>{const r=arg||'month';const ss=db.sales.filter(s=>inRange(s.date,r)
   <button class="btn sec" onclick="go('sales','${r}')">تمام بل دیکھیں</button>`};
 
 /* ================= مینو ================= */
-V.menu=()=>{const m=[['customers','گاہک اور ادھار کھاتہ'],['purchase','خریداری (مال کی آمد)'],['waste','وزن کی کمی / ضائع شدہ مال'],['sales','فروخت کی فہرست (بل)'],['report','رپورٹ اور منافع'],['items','کیٹیگریز اور چیزیں'],['settings','دکان کی ترتیبات اور آن لائن آرڈر'],['backup','بیک اپ']];
+V.privacy=()=>{location.href='privacy.html'};
+V.menu=()=>{const m=[['customers','گاہک اور ادھار کھاتہ'],['purchase','خریداری (مال کی آمد)'],['waste','وزن کی کمی / ضائع شدہ مال'],['sales','فروخت کی فہرست (بل)'],['report','رپورٹ اور منافع'],['items','کیٹیگریز اور چیزیں'],['settings','دکان کی ترتیبات اور آن لائن آرڈر'],['backup','بیک اپ'],['privacy','پرائیویسی پالیسی']];
   $('#view').innerHTML=`<h2>مینو</h2><div class="card list menu">${m.map(([k,t])=>`<div class="it" onclick="go('${k}')"><b class="sp">${t}</b><span class="muted">‹</span></div>`).join('')}</div>`};
 
 /* ================= ترتیبات ================= */
@@ -388,7 +390,7 @@ V.settings=()=>{const s=db.shop;
   <label>بل کے نیچے لکھا جانے والا جملہ</label><input id="sB" value="${esc(s.billNote)}"></div>
   <div class="card"><h3>آن لائن آرڈر کی شرائط</h3>
   <label>کم از کم آرڈر (روپے)</label><input id="sM" type="number" inputmode="decimal" value="${s.minOrder||''}">
-  <label>ڈیلیوری کے علاقے اور چارجز</label><div id="areas">${s.areas.map((a,i)=>`<div class="row" style="margin-bottom:6px"><input class="sp aN" style="width:auto" value="${esc(a.name)}" placeholder="علاقہ"><input class="aC" style="width:110px" type="number" inputmode="decimal" value="${a.charge}" placeholder="چارجز"><button class="btn sm red" onclick="this.parentNode.remove()" aria-label="ہٹائیں">✕</button></div>`).join('')}</div>
+  <label>ڈیلیوری کے علاقے اور چارجز</label><div id="areas">${s.areas.map((a,i)=>`<div class="row" style="margin-bottom:6px"><input class="sp aN" style="width:auto;flex:1 1 0" value="${esc(a.name)}" placeholder="علاقہ"><input class="aC" style="width:90px" type="number" inputmode="decimal" value="${a.charge}" placeholder="چارجز"><button class="btn sm red" onclick="this.parentNode.remove()" aria-label="ہٹائیں">✕</button></div>`).join('')}</div>
   <button class="btn sm sec" onclick="addArea()">+ علاقہ شامل کریں</button>
   <div class="grid g2"><div><label>جاز کیش نمبر</label><input id="sJ" inputmode="tel" value="${esc(s.jazz)}"></div><div><label>جاز کیش اکاؤنٹ کا نام</label><input id="sJN" value="${esc(s.jazzName)}"></div>
   <div><label>ایزی پیسہ نمبر</label><input id="sE" inputmode="tel" value="${esc(s.easy)}"></div><div><label>ایزی پیسہ اکاؤنٹ کا نام</label><input id="sEN" value="${esc(s.easyName)}"></div></div></div>
@@ -397,16 +399,18 @@ V.settings=()=>{const s=db.shop;
   <label>پن (جو Code.gs میں SHOP_KEY ہے)</label><input id="sK" dir="ltr" value="${esc(s.key)}">
   <label>ویب سائٹ کا لنک (GitHub Pages)</label><input id="sWB" dir="ltr" value="${esc(s.webBase)}"></div>
   <button class="btn block" onclick="saveSettings()">ترتیبات محفوظ کریں</button>
-  <div class="card" style="margin-top:12px"><h3>آن لائن</h3><div class="row"><button class="btn sm sec" onclick="testApi()">کنکشن چیک کریں</button><button class="btn sm sec" onclick="publishNow(true)">ریٹ لسٹ آن لائن بھیجیں</button><button class="btn sm amb" onclick="shareLink()">گاہکوں کو آرڈر لنک بھیجیں</button></div>
+  <div class="card" style="margin-top:12px"><h3>آن لائن</h3><div class="row"><button class="btn sm sec" onclick="testApi()">کنکشن چیک کریں</button><button class="btn sm sec" onclick="publishNow(true)">ریٹ لسٹ آن لائن بھیجیں</button><button class="btn sm amb" onclick="shareLink()">گاہکوں کو آرڈر لنک بھیجیں</button><button class="btn sm blue" onclick="shareApp()">گاہک ایپ بھیجیں</button></div>
   <div class="muted" style="margin-top:6px;word-break:break-all" dir="ltr">${apiReady()?esc(custLink()):''}</div></div>`};
-function addArea(){const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';d.innerHTML='<input class="sp aN" style="width:auto" placeholder="علاقہ"><input class="aC" style="width:110px" type="number" inputmode="decimal" placeholder="چارجز"><button class="btn sm red" onclick="this.parentNode.remove()">✕</button>';$('#areas').appendChild(d)}
+function addArea(){const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';d.innerHTML='<input class="sp aN" style="width:auto;flex:1 1 0" placeholder="علاقہ"><input class="aC" style="width:90px" type="number" inputmode="decimal" placeholder="چارجز"><button class="btn sm red" onclick="this.parentNode.remove()">✕</button>';$('#areas').appendChild(d)}
 function saveSettings(){const s=db.shop;Object.assign(s,{name:$('#sN').value.trim(),phone:$('#sP').value.trim(),whatsapp:$('#sW').value.trim(),address:$('#sA').value.trim(),billNote:$('#sB').value.trim(),minOrder:num($('#sM').value),
   jazz:$('#sJ').value.trim(),jazzName:$('#sJN').value.trim(),easy:$('#sE').value.trim(),easyName:$('#sEN').value.trim(),apiUrl:$('#sU').value.trim(),key:$('#sK').value.trim(),webBase:$('#sWB').value.trim()});
   s.areas=[...document.querySelectorAll('#areas .row')].map(r=>({name:r.querySelector('.aN').value.trim(),charge:num(r.querySelector('.aC').value)})).filter(a=>a.name);
   save();toast('ترتیبات محفوظ ہو گئیں');render();startPolling()}
 function pickLogo(){const f=$('#fileIn');f.accept='image/*';f.onchange=()=>{const file=f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const S=160;c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
   const r=Math.max(S/im.width,S/im.height);x.drawImage(im,(S-im.width*r)/2,(S-im.height*r)/2,im.width*r,im.height*r);db.shop.logo=c.toDataURL('image/jpeg',.8);save();render()};im.src=rd.result};rd.readAsDataURL(file);f.value=''};f.click()}
-function custLink(){let b=db.shop.webBase||'';if(b&&!b.endsWith('/'))b+='/';return b+'customer.html?api='+encodeURIComponent(db.shop.apiUrl)}
+function custLink(){let b=db.shop.webBase||'';if(b&&!b.endsWith('/'))b+='/';return b+'customer/?api='+encodeURIComponent(db.shop.apiUrl)}
+const APP_DL='https://github.com/Abuumer1993/tea-store-app/releases/latest/download/TeaStore-Customer.apk';
+function shareApp(){const t=`${db.shop.name||'ہماری دکان'} کی آرڈر ایپ ڈاؤن لوڈ کریں اور گھر بیٹھے پتی، قہوہ اور گڑ منگوائیں:\n${APP_DL}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else openWA('',t)}
 function shareLink(){if(!apiReady())return toast('پہلے ویب ایپ لنک اور پن محفوظ کریں');const t=`${db.shop.name||'ہماری دکان'} سے گھر بیٹھے پتی، قہوہ اور گڑ منگوائیں:\n${custLink()}`;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else openWA('',t)}
 

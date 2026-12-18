@@ -1,6 +1,6 @@
 {
   "name": "tea-store-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Tea Store - shop software with online orders",
   "author": "HH",
   "main": "electron/main.js",
@@ -11,16 +11,23 @@
   "build": {
     "appId": "com.hh.teastore",
     "productName": "TeaStore",
-    "files": ["www/**/*", "electron/**/*", "assets/icon-only.png"],
-    "win": { "target": "portable", "icon": "assets/icon-only.png" }
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "assets/icon-only.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon-only.png"
+    }
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^6.2.0",
+    "@capacitor/cli": "^8.7.1",
     "electron": "^31.7.7",
     "electron-builder": "^24.13.3"
   }

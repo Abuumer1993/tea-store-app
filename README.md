@@ -1,19 +1,16 @@
-# ٹی سٹور — دکان کا سافٹ ویئر اور آن لائن آرڈر
+# ٹی سٹور — ورژن 2
 
-## اس میں کیا ہے
-- `www/index.html` — دکاندار کی ایپ (APK، EXE اور ویب، تینوں میں یہی چلتی ہے)
-- `www/customer.html` — گاہکوں کا آن لائن آرڈر کا صفحہ
-- `backend/Code.gs` — گوگل شیٹ کا سرور (آن لائن آرڈر اور بیک اپ کے لیے)
-- `.github/workflows/build.yml` — GitHub پر APK، EXE اور ویب پیج خود بنانے کی ترتیب
+## فائلیں
+- `www/` — دکاندار کی ایپ (APK، EXE، ویب)
+- `customer/` — گاہکوں کی الگ ایپ (APK، ویب)
+- `backend/Code.gs` — گوگل شیٹ کا سرور (آن لائن آرڈر اور بیک اپ)
+- `customer/config.json` — یہاں گوگل اسکرپٹ کا لنک لکھنا ہے، پھر گاہک ایپ خود دکان سے جڑ جائے گی
+- `.github/workflows/build-all.yml` — GitHub پر خود بخود APK، AAB، EXE اور ویب بناتا ہے
 
-## سیٹ اپ کے مراحل (خلاصہ)
-1. GitHub پر نئی ریپوزٹری `tea-store-app` بنائیں (Public) اور اس فولڈر کی تمام فائلیں اپلوڈ کریں۔
-2. ریپوزٹری کی Settings › Pages میں Source کو "GitHub Actions" کریں۔
-3. Actions میں بلڈ مکمل ہونے پر Releases سے `TeaStore.apk` اور `TeaStore.exe` ڈاؤن لوڈ کریں۔
-4. نئی گوگل شیٹ بنائیں › Extensions › Apps Script › `Code.gs` پیسٹ کریں، `SHOP_KEY` بدلیں › Deploy › New deployment › Web app › Execute as: Me، Who has access: Anyone › لنک کاپی کریں۔
-5. ایپ کی ترتیبات میں یہ لنک اور پن لکھیں، پھر "گاہکوں کو آرڈر لنک بھیجیں" دبائیں۔
-
-## یونٹ
-- کھلا مال: ریٹ فی کلو، فروخت 1 کلو / آدھا کلو / پاؤ (250 گرام) / آدھا پاؤ (125 گرام) / گرام / روپے کے حساب سے
-- پیکٹ والا مال: ریٹ فی پیکٹ
-- خریداری: کلو، بوری یا کارٹن میں — اسٹاک خود کلو یا پیکٹ میں بدل جاتا ہے
+## ڈاؤن لوڈ (ہر بلڈ کے بعد)
+- دکاندار APK: https://github.com/Abuumer1993/tea-store-app/releases/latest/download/TeaStore-Shop.apk
+- گاہک APK: https://github.com/Abuumer1993/tea-store-app/releases/latest/download/TeaStore-Customer.apk
+- دکاندار EXE: https://github.com/Abuumer1993/tea-store-app/releases/latest/download/TeaStore-Shop.exe
+- دکاندار ویب: https://abuumer1993.github.io/tea-store-app/
+- گاہک ویب: https://abuumer1993.github.io/tea-store-app/customer/
+- پرائیویسی پالیسی: https://abuumer1993.github.io/tea-store-app/privacy.html

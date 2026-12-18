@@ -1,6 +1,6 @@
 {
   "name": "tea-store-app",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Tea Store - shop software with online orders",
   "author": "HH",
   "main": "electron/main.js",

@@ -1,0 +1,121 @@
+name: Tea Store (one app - APK, AAB, EXE, Web)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: npm install (retry)
+        run: npm install || (sleep 20 && npm install) || (sleep 40 && npm install)
+      - run: npx cap add android
+      - name: App icon
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0b6b63'
+        continue-on-error: true
+      - run: npx cap sync android
+      - name: Version number
+        run: |
+          VC=$((300 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1/versionCode $VC/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"3.0.${{ github.run_number }}\"/" android/app/build.gradle
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk TeaStore.apk
+      - name: Build Play Store AAB (only when signing key is added)
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > upload.jks
+          cd android
+          ./gradlew bundleRelease --no-daemon
+          cd ..
+          cp android/app/build/outputs/bundle/release/app-release.aab TeaStore.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$KS_PASS" -keypass "$KS_PASS" TeaStore.aab "$KS_ALIAS"
+          rm upload.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeaStore-Android
+          path: |
+            TeaStore.apk
+            TeaStore.aab
+          if-no-files-found: ignore
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm install (retry)
+        shell: bash
+        run: npm install || (sleep 20 && npm install) || (sleep 40 && npm install)
+      - run: npm run dist:win
+      - name: Rename EXE
+        shell: bash
+        run: cp dist/*.exe TeaStore.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeaStore-Windows
+          path: TeaStore.exe
+
+  web:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: touch www/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  release:
+    needs: [android, windows]
+    if: always() && needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: TeaStore-*
+          path: out
+          merge-multiple: true
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.0.${{ github.run_number }}
+          name: Tea Store v3.0.${{ github.run_number }}
+          make_latest: true
+          files: out/*
